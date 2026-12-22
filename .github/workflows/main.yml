@@ -3,7 +3,7 @@ on:
  workflow_dispatch:
 
 jobs:
-  ejecutar-screper:
+  ejecutar-scraper:
    runs-on: ubuntu-latest
 
    steps:
@@ -21,3 +21,9 @@ jobs:
      - name: Ejecutar scraper
        run: |
         python runrepeat_scraper.py
+     - name: Guardar archivo CSV
+       uses: actions/upload-artifact@v4
+       with:
+         name: runrepeat-modelos
+         path: runrepeat-modelos.csv
+         if-no-files-dounf: error
