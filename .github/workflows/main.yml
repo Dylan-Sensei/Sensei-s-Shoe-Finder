@@ -25,5 +25,5 @@ jobs:
        uses: actions/upload-artifact@v4
        with:
          name: runrepeat-modelos
-         path: runrepeat-modelos.csv
+         path: runrepeat_modelos.csv
          if-no-files-found: error
