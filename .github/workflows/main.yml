@@ -26,4 +26,4 @@ jobs:
        with:
          name: runrepeat-modelos
          path: runrepeat-modelos.csv
-         if-no-files-dounf: error
+         if-no-files-found: error
