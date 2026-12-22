@@ -1,5 +1,6 @@
 #Importamos las librerias
 import requests
+import csv
 from bs4 import BeautifulSoup
 #esta es la pagina de base de datos para el scrapper
 url_base = "https://runrepeat.com/es/catalogo/zapatillas-de-running-new"
@@ -108,6 +109,7 @@ def extraer_datos_modelo(url, nombre):
    datos_modelo = {
       "modelo": nombre,
       "url":url,
+      "terreno": None,
       "peso_lab_g": None,
       "peso_marca_g": None,
       "drop_lab_mm": None,
@@ -181,46 +183,80 @@ def extraer_datos_modelo(url, nombre):
        elif valor.lower().strip() in ["x", "✗", "✕", "no"]:
            datos_modelo["rocker"] = 0
 
+      elif etiqueta in ["terreno","terreno"]:
+         terreno = valor.lower().strip()
+         if "trail" in terreno and "carretera" in terreno:
+            datos_modelo["terreno"] = "MIXTO"
+         elif "trail" in terreno or "montaña" in terreno:
+            datos_modelo["terreno"] = "TRAIL"
+         elif "carretera" in terreno or "asfalto" in terreno:
+            datos_modelo["terreno"] = "ROAD"
+
    return datos_modelo
 
 
-modelos_prueba = [
-    ("Nike Zoom Fly 6", "/es/nike-zoom-fly-6"),
-    ("HOKA Speedgoat 7", "/es/hoka-speedgoat-7"),
-    ("ASICS Novablast 6", "/es/asics-novablast-6"),
-    ("Salomon Ultra Glide 4", "/es/salomon-ultra-glide-4"),
-    ("adidas Adizero Adios Pro 4", "/es/adidas-adizero-adios-pro-4")
-]
+# ======
+# Extracción automatica de todos los modelos
+#=====
 resultados = []
-for nombre, href in modelos_prueba:
 
-    url = "https://runrepeat.com" + href
+for href, nombre in modelos.items():
+   url = "https://runrepeat.com" + href
+   try:
+      datos = extraer_datos_modelo(url, nombre)
+      resultados.append(datos)
 
-    try:
-        datos = extraer_datos_modelo(url, nombre)
-        resultados.append(datos)
+      print("\n--- DATOS EXTRAIDOS ---")
+      for campo, valor in datos.items():
+         print(f"{campo}: {valor}")
 
-        print("\n--- DATOS EXTRAÍDOS ---")
-        for campo, valor in datos.items():
-            print(f"{campo}: {valor}")
+   except requests.RequestException as error:
+      print(f"Error al consultar {nombre}: {error}")
+   time.sleep(2)
 
-    except requests.RequestException as error:
-        print(f"Error al consultar {nombre}: {error}")
+# ====
+# Resumen Extracción
+# ====
 
-    time.sleep(2)
-
-print("\n--- RESUMEN DE EXTRACCIÓN ---")
+print("\n--- RESUMEN DE EXTRACCION ---")
+print("Modelos detectados", len(modelos))
 print("Modelos procesados:", len(resultados))
 
 for datos in resultados:
-    campos_faltantes = [
-        campo for campo, valor in datos.items()
-        if valor is None
-    ]
+   campos_faltantes = [
+      campo for campo, valor in datos.items()
+      if valor is None
+   ]
+   print(
+      datos["modelo"],
+      "| Campos faltates:",
+      campos_faltantes
+   )
+   
+# =====
+# EXPORTACION A CSV
+# ====
 
-    print(
-        datos["modelo"],
-        "| Campos faltantes:",
-        campos_faltantes
-    )
+if resultados:
+   archivo_csv = "runrepeat_modelos.csv"
 
+   with open(
+      archivo_csv,
+      "w",
+      newline="",
+      encoding="utf-8-sig"
+   ) as archivo:
+
+      escritor = csv.DictWriter(
+         archivo,
+         fieldnames=resultados[0].keys()
+      )
+
+      escritor.writeheader()
+      escritor.writerows(resultados)
+
+   print("\n---CSV GENERADO ---")
+   print("Archivo", archivo_csv)
+   print("Registros exportados:", len(resultados))
+else:
+   print("No hay datos para exportar")
