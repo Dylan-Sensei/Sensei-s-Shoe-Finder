@@ -171,6 +171,14 @@ def extraer_datos_modelo(url, nombre):
       # Pronación
       elif etiqueta == "pronación:":
        datos_modelo["pronacion"] = valor
+      # Terreno
+      elif etiqueta == "terreno:":
+         if "carretera" in valor.lower():
+            datos_modelo["terreno"] = "ROAD"
+         elif "sendero" in valor.lower():
+            datos_modelo["terreno"] = "TRAIL"
+
+         print("Terreno asignado:", datos_modelo["terreno"])
       # Placa
       elif etiqueta == "placa":
        tipo_placa, placa_carbono = clasificar_placa(valor)
@@ -184,17 +192,6 @@ def extraer_datos_modelo(url, nombre):
 
        elif valor.lower().strip() in ["x", "✗", "✕", "no"]:
            datos_modelo["rocker"] = 0
-
-      elif etiqueta in ["terreno","terreno"]:
-         datos_modelo["terreno_marca"] = valor
-         print("Terreno Detectado:", valor)
-         
-         if "senderp" in valor.lower():
-            datos_modelo["terreno"] = "TRAIL"
-         elif "trail" in valor.lower():
-            datos_modelo["terreno"] = "TRAIL"
-         elif "carretera" in valor.lower():
-            datos_modelo["terreno"] = "ROAD"
 
    return datos_modelo
 
