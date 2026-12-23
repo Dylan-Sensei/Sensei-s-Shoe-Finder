@@ -133,6 +133,8 @@ def extraer_datos_modelo(url, nombre):
        continue
       etiqueta=valores[0].lower().strip()
       valor=valores[1]
+      if "terreno" in etiqueta:
+         print("Terreno Debug:", valores)
 
       # Peso de laboratorio
       if etiqueta == "peso":
@@ -184,12 +186,14 @@ def extraer_datos_modelo(url, nombre):
            datos_modelo["rocker"] = 0
 
       elif etiqueta in ["terreno","terreno"]:
-         terreno = valor.lower().strip()
-         if "trail" in terreno and "carretera" in terreno:
-            datos_modelo["terreno"] = "MIXTO"
-         elif "trail" in terreno or "montaña" in terreno:
+         datos_modelo["terreno_marca"] = valor
+         print("Terreno Detectado:", valor)
+         
+         if "senderp" in valor.lower():
             datos_modelo["terreno"] = "TRAIL"
-         elif "carretera" in terreno or "asfalto" in terreno:
+         elif "trail" in valor.lower():
+            datos_modelo["terreno"] = "TRAIL"
+         elif "carretera" in valor.lower():
             datos_modelo["terreno"] = "ROAD"
 
    return datos_modelo
